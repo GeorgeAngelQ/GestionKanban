@@ -1,23 +1,13 @@
 const defineBoardModel = require('./BoardModel');
+const defineUserModel = require('./UserModel');
 
 function initModels(sequelize) {
   const Board = defineBoardModel(sequelize);
-  
-  // Aquí definirás Column y Task después
-  // const Column = defineColumnModel(sequelize);
-  // const Task = defineTaskModel(sequelize);
-
-  // Definir asociaciones (relaciones)
-  // Board.hasMany(Column, { foreignKey: 'boardId', as: 'columns' });
-  // Column.belongsTo(Board, { foreignKey: 'boardId', as: 'board' });
-  
-  // Column.hasMany(Task, { foreignKey: 'columnId', as: 'tasks' });
-  // Task.belongsTo(Column, { foreignKey: 'columnId', as: 'column' });
+  const User = defineUserModel(sequelize);
 
   return {
-    Board
-    // Column,
-    // Task
+    Board,
+    User
   };
 }
 

@@ -1,5 +1,6 @@
 const express = require('express');
 const createBoardRoutes = require('./boardRoutes');
+const createUserRoutes = require('./userRoutes');
 
 function createRoutes(controllers) {
   const router = express.Router();
@@ -13,10 +14,7 @@ function createRoutes(controllers) {
   });
 
   router.use('/boards', createBoardRoutes(controllers.boardController));
-
-  // router.use('/columns', createColumnRoutes(controllers.columnController));
-  // router.use('/tasks', createTaskRoutes(controllers.taskController));
-
+  router.use('/users', createUserRoutes(controllers.userController));
   return router;
 }
 
