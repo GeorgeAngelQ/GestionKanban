@@ -5,7 +5,7 @@ const notFound = require('./interfaces/http/middlewares/notFound');
 const requestLogger = require('./interfaces/http/middlewares/requestLogger');
 const corsMiddleware = require('./interfaces/http/middlewares/cors');
 
-function createApp(controllers) {
+function createApp(controllers, middlewares) {
   const app = express();
 
   app.use(corsMiddleware);
@@ -18,9 +18,8 @@ function createApp(controllers) {
     app.use(requestLogger);
   }
 
-  app.use('/api', createRoutes(controllers));
+  app.use('/api', createRoutes(controllers, middlewares));
 
-  // Ruta raíz
   app.get('/', (req, res) => {
     res.json({
       success: true,
@@ -28,7 +27,10 @@ function createApp(controllers) {
       version: '1.0.0',
       endpoints: {
         health: '/api/health',
-        boards: '/api/boards'
+        boards: '/api/boards',
+        users: '/api/users',
+        columns: '/api/columns',
+        tasks: '/api/tasks'
       }
     });
   });

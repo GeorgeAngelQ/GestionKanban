@@ -90,6 +90,65 @@ function authorizeOwnerBy(paramName = 'id') {
   };
 }
 
+function authorizeBoardOwner(boardRepository) {
+  return async (req, res, next) => {
+    try {
+      if (!req.user || !req.user.id) {
+        return res.status(401).json({
+          success: false,
+          error: {
+            message: 'No autenticado',
+            code: 'NOT_AUTHENTICATED'
+          }
+        });
+      }
+
+      const boardId = req.params.boardId || req.params.id;
+
+      if (!boardId) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            message: 'ID del tablero no proporcionado'
+          }
+        });
+      }
+
+      const board = await boardRepository.findById(boardId);
+
+      if (!board) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            message: 'Tablero no encontrado'
+          }
+        });
+      }
+
+      if (!board.isOwner(req.user.id)) {
+        return res.status(403).json({
+          success: false,
+          error: {
+            message: 'No tienes permiso para modificar este tablero',
+            code: 'FORBIDDEN'
+          }
+        });
+      }
+
+      req.board = board;
+      next();
+    } catch (error) {
+      console.error('Error en authorizeBoardOwner middleware:', error);
+      return res.status(500).json({
+        success: false,
+        error: {
+          message: 'Error al verificar autorización'
+        }
+      });
+    }
+  };
+}
+
 function authorizeRoles(...allowedRoles) {
   return (req, res, next) => {
     try {
@@ -131,5 +190,6 @@ function authorizeRoles(...allowedRoles) {
 module.exports = {
   authorizeOwner,
   authorizeOwnerBy,
+  authorizeBoardOwner,
   authorizeRoles
 };

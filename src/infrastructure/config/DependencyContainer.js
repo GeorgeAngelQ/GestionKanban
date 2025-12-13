@@ -6,6 +6,8 @@ const JwtService = require('../services/JwtService');
 
 const SequelizeBoardRepository = require('../persistence/sequelize/repositories/SequelizeBoardRepository');
 const SequelizeUserRepository = require('../persistence/sequelize/repositories/SequelizeUserRepository');
+const SequelizeColumnRepository = require('../persistence/sequelize/repositories/SequelizeColumnRepository');
+const SequelizeTaskRepository = require('../persistence/sequelize/repositories/SequelizeTaskRepository');
 
 const CreateBoard = require('../../application/use-cases/board/CreateBoard');
 const GetBoard = require('../../application/use-cases/board/GetBoard');
@@ -22,8 +24,30 @@ const DeleteUser = require('../../application/use-cases/user/DeleteUser');
 const GetUserByEmail = require('../../application/use-cases/user/GetUserByEmail');
 const RefreshToken = require('../../application/use-cases/user/RefreshToken');
 
+const CreateColumn = require('../../application/use-cases/column/CreateColumn');
+const GetColumn = require('../../application/use-cases/column/GetColumn');
+const GetColumnsByBoard = require('../../application/use-cases/column/GetColumnsByBoard');
+const UpdateColumn = require('../../application/use-cases/column/UpdateColumn');
+const DeleteColumn = require('../../application/use-cases/column/DeleteColumn');
+const ReorderColumns = require('../../application/use-cases/column/ReorderColumns');
+
+const CreateTask = require('../../application/use-cases/task/CreateTask');
+const GetTask = require('../../application/use-cases/task/GetTask');
+const GetTasksByColumn = require('../../application/use-cases/task/GetTasksByColumn');
+const UpdateTask = require('../../application/use-cases/task/UpdateTask');
+const MoveTask = require('../../application/use-cases/task/MoveTask');
+const DeleteTask = require('../../application/use-cases/task/DeleteTask');
+const GetTasksByBoard = require('../../application/use-cases/task/GetTasksByBoard');
+const GetTasksByUser = require('../../application/use-cases/task/GetTasksByUser');
+const FilterTasks = require('../../application/use-cases/task/FilterTasks');
+const GetOverdueTasks = require('../../application/use-cases/task/GetOverdueTasks');
+
 const BoardController = require('../../interfaces/http/controllers/BoardController');
 const UserController = require('../../interfaces/http/controllers/UserController');
+const ColumnController = require('../../interfaces/http/controllers/ColumnController');
+const TaskController = require('../../interfaces/http/controllers/TaskController');
+
+const { authorizeBoardOwner } = require('../../interfaces/http/middlewares/authorize');
 
 class DependencyContainer {
   constructor() {
@@ -33,6 +57,8 @@ class DependencyContainer {
     this.repositories = {};
     this.useCases = {};
     this.controllers = {};
+    this.middlewares = {};
+
   }
 
   async init() {
@@ -50,6 +76,8 @@ class DependencyContainer {
       this._initRepositories();
 
       this._initUseCases();
+
+      this._initMiddlewares();
 
       this._initControllers();
 
@@ -74,13 +102,22 @@ class DependencyContainer {
       this.models.User
     );
 
+    this.repositories.columnRepository = new SequelizeColumnRepository(
+      this.models.Column
+    );
+
+    this.repositories.taskRepository = new SequelizeTaskRepository(
+      this.models.Task,
+      this.models.Column
+    );
+
   }
 
   _initUseCases() {
-    const { boardRepository, userRepository } = this.repositories;
+    const { boardRepository, userRepository, columnRepository, taskRepository } = this.repositories;
     const { passwordService, jwtService } = this.services;
 
-    this.useCases.createBoard = new CreateBoard(boardRepository);
+    this.useCases.createBoard = new CreateBoard(boardRepository, userRepository);
     this.useCases.getBoard = new GetBoard(boardRepository);
     this.useCases.listBoards = new ListBoards(boardRepository);
     this.useCases.updateBoard = new UpdateBoard(boardRepository);
@@ -94,6 +131,30 @@ class DependencyContainer {
     this.useCases.deleteUser = new DeleteUser(userRepository);
     this.useCases.getUserByEmail = new GetUserByEmail(userRepository);
     this.useCases.refreshToken = new RefreshToken(userRepository,jwtService);
+
+    this.useCases.createColumn = new CreateColumn(columnRepository, boardRepository);
+    this.useCases.getColumn = new GetColumn(columnRepository);
+    this.useCases.getColumnsByBoard = new GetColumnsByBoard(columnRepository, boardRepository);
+    this.useCases.updateColumn = new UpdateColumn(columnRepository);
+    this.useCases.deleteColumn = new DeleteColumn(columnRepository, taskRepository);
+    this.useCases.reorderColumns = new ReorderColumns(columnRepository, boardRepository);
+
+    this.useCases.createTask = new CreateTask(taskRepository, columnRepository, userRepository);
+    this.useCases.getTask = new GetTask(taskRepository);
+    this.useCases.getTasksByColumn = new GetTasksByColumn(taskRepository, columnRepository);
+    this.useCases.updateTask = new UpdateTask(taskRepository, userRepository);
+    this.useCases.moveTask = new MoveTask(taskRepository, columnRepository);
+    this.useCases.deleteTask = new DeleteTask(taskRepository);
+    this.useCases.getTasksByBoard = new GetTasksByBoard(taskRepository, boardRepository);
+    this.useCases.getTasksByUser = new GetTasksByUser(taskRepository, userRepository);
+    this.useCases.filterTasks = new FilterTasks(taskRepository, boardRepository);
+    this.useCases.getOverdueTasks = new GetOverdueTasks(taskRepository, boardRepository);
+  }
+
+  _initMiddlewares() {
+    const { boardRepository } = this.repositories;
+    
+    this.middlewares.authorizeBoardOwner = authorizeBoardOwner(boardRepository);
   }
 
   _initControllers() {
@@ -116,6 +177,28 @@ class DependencyContainer {
       this.useCases.refreshToken,
       this.services.jwtService
     )
+
+    this.controllers.columnController = new ColumnController(
+      this.useCases.createColumn,
+      this.useCases.getColumn,
+      this.useCases.getColumnsByBoard,
+      this.useCases.updateColumn,
+      this.useCases.deleteColumn,
+      this.useCases.reorderColumns
+    );
+
+    this.controllers.taskController = new TaskController(
+      this.useCases.createTask,
+      this.useCases.getTask,
+      this.useCases.getTasksByColumn,
+      this.useCases.updateTask,
+      this.useCases.moveTask,
+      this.useCases.deleteTask,
+      this.useCases.getTasksByBoard,
+      this.useCases.getTasksByUser,
+      this.useCases.filterTasks,
+      this.useCases.getOverdueTasks
+    );
   }
 
   getController(name) {

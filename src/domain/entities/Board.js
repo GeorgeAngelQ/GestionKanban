@@ -1,13 +1,16 @@
 class Board {
-  constructor(id, name, description, createdAt, updatedAt) {
+  constructor(id, name, description, userId, createdAt, updatedAt) {
     if (!id) {
       throw new Error("El ID del tablero es obligatorio");
     }
-    if(!name || name.trim().lenght === 0){
+    if(!name || name.trim().length === 0){
         throw new Error('El nombre del tablero no puede estar vacío');
     }
-    if(name.lenght > 100){
+    if(name.length > 100){
         throw new Error('El nombre del tablero no puede exceder 100 caracteres');
+    }
+    if (!userId) {
+      throw new Error('El ID del usuario (owner) es obligatorio');
     }
     Object.defineProperty(this, 'id', {
       value: id,
@@ -15,7 +18,12 @@ class Board {
       enumerable: true,
       configurable: false
     });
-
+    Object.defineProperty(this, 'userId', {
+      value: userId,
+      writable: false,
+      enumerable: true,
+      configurable: false
+    });
     Object.defineProperty(this, 'createdAt', {
       value: createdAt || new Date(),
       writable: false,
@@ -47,9 +55,13 @@ class Board {
     this.description = newDescription ? newDescription.trim() : '';
     this.updatedAt = new Date();
   }
+  isOwner(userId) {
+    return this.userId === userId;
+  }
   isValid() {
     return (
       this.id &&
+      this.userId &&
       this.name &&
       this.name.trim().length > 0 &&
       this.name.length <= 100 &&
@@ -60,6 +72,7 @@ class Board {
   toJSON() {
     return {
       id: this.id,
+      userId: this.userId,
       name: this.name,
       description: this.description,
       createdAt: this.createdAt.toISOString(),
@@ -71,13 +84,14 @@ class Board {
       data.id,
       data.name,
       data.description,
+      data.userId,
       data.createdAt ? new Date(data.createdAt) : undefined,
       data.updatedAt ? new Date(data.updatedAt) : undefined
     );
   }
-  static create(id, name, description = '') {
+  static create(id, name, description, userId) {
     const now = new Date();
-    return new Board(id, name, description, now, now);
+    return new Board(id, name, description, userId, now, now);
   }
 }
 module.exports = Board;

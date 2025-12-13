@@ -9,14 +9,14 @@ async function startServer() {
     console.log('Inicializando dependencias...');
     await container.init();
 
-    const app = createApp(container.controllers);
+    const app = createApp(container.controllers, container.middlewares);
 
     const PORT = process.env.PORT || 3000;
 
     const server = app.listen(PORT, () => {
       console.log('========================================');
       console.log(`Servidor ejecutándose en puerto ${PORT}`);
-      console.log(`Entorno: ${process.env.NODE_ENV || 'development'}`);
+      console.log(`Entorno: ${process.env.NODE_ENV}`);
       console.log(`URL: http://localhost:${PORT}`);
       console.log(`Health Check: http://localhost:${PORT}/api/health`);
       console.log('========================================');
@@ -39,7 +39,7 @@ async function startServer() {
       });
 
       setTimeout(() => {
-        console.error('⏱️  Timeout: Forzando cierre del servidor');
+        console.error('Timeout: Forzando cierre del servidor');
         process.exit(1);
       }, 10000);
     };

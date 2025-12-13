@@ -8,6 +8,18 @@ function defineBoardModel(sequelize) {
       allowNull: false,
       comment: 'Identificador único del tablero'
     },
+    userId: {
+      type: DataTypes.UUID,
+      allowNull: false,
+      field: 'user_id',
+      references: {
+        model: 'users',
+        key: 'id'
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'CASCADE',
+      comment: 'ID del usuario dueño del tablero'
+    },
     name: {
       type: DataTypes.STRING(100),
       allowNull: false,
@@ -58,6 +70,11 @@ function defineBoardModel(sequelize) {
       {
         unique: false,
         fields: ['created_at']
+      },
+      {
+        unique: false,
+        fields: ['user_id'],
+        name: 'boards_user_id_index'
       }
     ]
   });

@@ -11,6 +11,10 @@ class IBoardRepository {
     throw new Error('Método findAll() debe ser implementado');
   }
 
+  async findByUserId(userId, options = {}) {
+    throw new Error('Método findByUserId() debe ser implementado');
+  }
+
   async update(board) {
     throw new Error('Método update() debe ser implementado');
   }
@@ -37,6 +41,14 @@ class IBoardRepository {
 
   async existsByName(name, excludeId = null) {
     throw new Error('Método existsByName() debe ser implementado');
+  }
+
+  async countByUserId(userId) {
+    throw new Error('Método countByUserId() debe ser implementado');
+  }
+
+  async findByIdWithDetails(id) {
+    throw new Error('Método findByIdWithDetails() debe ser implementado');
   }
 }
 

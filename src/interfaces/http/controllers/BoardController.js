@@ -4,22 +4,27 @@ class BoardController {
     getBoardUseCase,
     listBoardsUseCase,
     updateBoardUseCase,
-    deleteBoardUseCase
+    deleteBoardUseCase,
+    getBoardWithDetailsUseCase,
+    getMyBoardsUseCase
   ) {
     this.createBoardUseCase = createBoardUseCase;
     this.getBoardUseCase = getBoardUseCase;
     this.listBoardsUseCase = listBoardsUseCase;
     this.updateBoardUseCase = updateBoardUseCase;
     this.deleteBoardUseCase = deleteBoardUseCase;
+    this.getBoardWithDetailsUseCase = getBoardWithDetailsUseCase;
+    this.getMyBoardsUseCase = getMyBoardsUseCase;
   }
 
   async create(req, res, next) {
     try {
       const { name, description } = req.body;
-
+      const userId = req.user.id;
       const board = await this.createBoardUseCase.execute({
         name,
-        description
+        description,
+        userId
       });
 
       res.status(201).json({
@@ -47,6 +52,21 @@ class BoardController {
     }
   }
 
+  async getWithDetails(req, res, next) {
+    try {
+      const { id } = req.params;
+
+      const boardDetails = await this.getBoardWithDetailsUseCase.execute(id);
+
+      res.status(200).json({
+        success: true,
+        data: boardDetails
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async list(req, res, next) {
     try {
       const options = {
@@ -66,6 +86,28 @@ class BoardController {
           offset: options.offset,
           total: boards.length
         }
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getMyBoards(req, res, next) {
+    try {
+      const userId = req.user.id;
+      
+      const options = {
+        limit: parseInt(req.query.limit) || 100,
+        offset: parseInt(req.query.offset) || 0,
+        sortBy: req.query.sortBy || 'createdAt',
+        order: req.query.order || 'DESC'
+      };
+
+      const boards = await this.getMyBoardsUseCase.execute(userId, options);
+
+      res.status(200).json({
+        success: true,
+        data: boards
       });
     } catch (error) {
       next(error);

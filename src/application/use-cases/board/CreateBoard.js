@@ -3,15 +3,24 @@ const { v4: uuidv4 } = require('uuid');
 
 class CreateBoard {
 
-  constructor(boardRepository) {
+  constructor(boardRepository, userRepository) {
     if (!boardRepository) {
       throw new Error('boardRepository es requerido');
     }
+    if (!userRepository) {
+      throw new Error('userRepository es requerido');
+    }
     this.boardRepository = boardRepository;
+    this.userRepository = userRepository;
   }
 
   async execute(input) {
     this._validateInput(input);
+
+    const userExists = await this.userRepository.exists(input.userId);
+    if (!userExists) {
+      throw new Error('El usuario no existe');
+    }
 
     const nameExists = await this.boardRepository.existsByName(input.name);
     if (nameExists) {
@@ -22,7 +31,8 @@ class CreateBoard {
     const board = Board.create(
       boardId,
       input.name,
-      input.description || ''
+      input.description || '',
+      input.userId
     );
 
     if (!board.isValid()) {
@@ -41,6 +51,10 @@ class CreateBoard {
   _validateInput(input) {
     if (!input) {
       throw new Error('Los datos de entrada son requeridos');
+    }
+
+    if (!input.userId) {
+      throw new Error('El ID del usuario es requerido');
     }
 
     if (!input.name) {
@@ -71,6 +85,7 @@ class CreateBoard {
   _toOutputDTO(board) {
     return {
       id: board.id,
+      userId: board.userId,
       name: board.name,
       description: board.description,
       createdAt: board.createdAt.toISOString(),

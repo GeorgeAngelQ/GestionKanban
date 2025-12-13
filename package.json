@@ -7,7 +7,8 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "db:create": "createdb kanban_db",
-    "db:drop": "dropdb kanban_db"
+    "db:drop": "dropdb kanban_db",
+    "test": "node --no-warnings ./node_modules/mocha/bin/mocha"
   },
   "keywords": [
     "kanban",
@@ -30,6 +31,10 @@
     "uuid": "^13.0.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11"
+    "chai": "^6.2.1",
+    "chai-http": "^5.1.2",
+    "mocha": "^11.7.5",
+    "nodemon": "^3.1.11",
+    "supertest": "^7.1.4"
   }
 }
